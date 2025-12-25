@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>HairStyle App Prototype</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2bbdee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101d22",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#19252b",
+                        "surface-border": "#3b4d54",
+                        "text-main-light": "#111618",
+                        "text-main-dark": "#ffffff",
+                        "text-sub-light": "#637588",
+                        "text-sub-dark": "#9db2b9",
+                        "text-secondary": "#9db2b9",
+                        "card-dark": "#1a262b",
+                        "input-dark": "#233036"
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "Noto Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    animation: {
+                        'scan': 'scan 2s linear infinite',
+                    },
+                    keyframes: {
+                        scan: {
+                            '0%': { top: '0%', opacity: '0' },
+                            '10%': { opacity: '1' },
+                            '90%': { opacity: '1' },
+                            '100%': { top: '100%', opacity: '0' },
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+
+    <!-- React Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased selection:bg-primary/30">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Mock Data & Components ---
+
+        const BookingScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-full min-h-screen w-full max-w-md mx-auto flex-col overflow-hidden pb-24 shadow-2xl bg-background-light dark:bg-background-dark">
+                    <header className="sticky top-0 z-20 flex items-center bg-background-light dark:bg-background-dark px-4 py-3 border-b border-gray-200 dark:border-gray-800">
+                        <button onClick={() => navigate(-1)} className="flex size-10 shrink-0 items-center justify-center rounded-full active:bg-gray-200 dark:active:bg-gray-800 transition-colors">
+                            <span className="material-symbols-outlined text-2xl">arrow_back</span>
+                        </button>
+                        <h1 className="flex-1 text-center text-lg font-bold leading-tight">Đặt lịch hẹn</h1>
+                        <div className="size-10"></div>
+                    </header>
+                    <main className="flex-1 overflow-y-auto custom-scrollbar">
+                        <section className="p-4">
+                            <div className="flex items-center gap-4 rounded-xl bg-surface-light dark:bg-surface-dark p-3 shadow-sm border border-gray-100 dark:border-gray-800">
+                                <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-gray-200">
+                                    <img alt="Salon Interior" className="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE6pBhkvTAziix2ZSmnyNW28lBtTBJDvOd9mmY0VOzIlMVARmhZCERlVgMJcWv0ucekiaU3Gw4Hwcp7W9kmWfTDWkm3I_RnBRuZ_bgQCFPjn4oJNL_026OI-A56nzMMXbuQNjZHvWwqnbeNQ56A3dzDaEhY5P7QuJOxsQCqCHOfb-Gel2VBZo12YmWTejrkd0osP3jvqgKGaim-zqUL-Slal-svGZL09mPeL27GYWhjUMJ7bu1-0vBmfcNbdtavGpfKhT3McKsF8b9"/>
+                                </div>
+                                <div className="flex flex-col justify-center flex-1 min-w-0">
+                                    <h2 className="text-base font-bold leading-snug truncate">Salon Tóc Đẹp</h2>
+                                    <div className="flex items-center gap-1 mt-1">
+                                        <span className="material-symbols-outlined text-yellow-400 text-sm material-symbols-filled">star</span>
+                                        <span className="text-sm font-medium">4.8</span>
+                                        <span className="text-xs text-gray-500 dark:text-gray-400">(120 đánh giá)</span>
+                                    </div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">123 Nguyễn Trãi, Thanh Xuân, Hà Nội</p>
+                                </div>
+                            </div>
+                        </section>
+                        <section className="mb-2">
+                            <div className="flex items-center justify-between px-4 pb-2">
+                                <h3 className="text-lg font-bold tracking-tight">Chọn Stylist</h3>
+                                <button className="text-sm text-primary font-medium">Xem tất cả</button>
+                            </div>
+                            <div className="flex w-full overflow-x-auto px-4 pb-4 gap-4 no-scrollbar">
+                                <label className="group relative flex flex-col items-center gap-2 min-w-[72px] cursor-pointer">
+                                    <input defaultChecked className="peer sr-only" name="stylist" type="radio"/>
+                                    <div className="relative flex size-16 items-center justify-center rounded-full bg-surface-light dark:bg-surface-dark border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 transition-all">
+                                        <span className="material-symbols-outlined text-3xl text-gray-400 group-hover:text-primary transition-colors">groups</span>
+                                    </div>
+                                    <span className="text-xs font-medium text-center peer-checked:text-primary">Bất kỳ</span>
+                                </label>
+                                <label className="group relative flex flex-col items-center gap-2 min-w-[72px] cursor-pointer">
+                                    <input className="peer sr-only" name="stylist" type="radio"/>
+                                    <div className="relative size-16 overflow-hidden rounded-full border-2 border-transparent peer-checked:border-primary transition-all p-0.5">
+                                        <img className="h-full w-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQQ0F9AaU66LR8uAlVEoX97HrOaYU5tHxFThCEpKpZ09sxMztwmU_bZpqH83TbmVsljdzzepeMJ7X0xV1i4H74CKm7jMEnG9BRJ_fUjDcoXj0a7-Hp4LNAq37STWrwjXdP8zynfYPmbs6Ox2VayylC9i7kZrV5o9MDgeZRT5YO2XBKj7I-93q9H0mdxFAAN6HtDVljRusgRa6lS1B_p0x9b1zZ4vKzhVRggxfbjJvd_WdWTe3bQtgq5iXLYcMZXh2mBY6HCy-XHKrl"/>
+                                    </div>
+                                    <span className="text-xs font-medium text-center peer-checked:text-primary">Tuấn Anh</span>
+                                </label>
+                                <label className="group relative flex flex-col items-center gap-2 min-w-[72px] cursor-pointer">
+                                    <input className="peer sr-only" name="stylist" type="radio"/>
+                                    <div className="relative size-16 overflow-hidden rounded-full border-2 border-transparent peer-checked:border-primary transition-all p-0.5">
+                                        <img className="h-full w-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBduAWWtENc4Kxxiw7fj3f-R9ClHUCPAQNu1GNW6UYGpgc57ZCVFhpPtgZsB4roT4v5-kzgc2WnhMvJesPxc1chQq5Z6GuVg0mPTzdxXkQ9ZkH7Fw-ghMolyvkxpMlkG6ozvOId8gSCOVe3QIg_eRMFFhyvuI2l3v3SD2QxaDW1PDCaTqhfmJkblJ6buXYd_7krvA1MYTqRNgYKvd3UXJiaFGFDCG0oaAlumHOViLgjB42luMBVYK7QUHet7MSIAGFdC4QL_rnoK0VN"/>
+                                    </div>
+                                    <span className="text-xs font-medium text-center peer-checked:text-primary">Lan Hương</span>
+                                </label>
+                                <label className="group relative flex flex-col items-center gap-2 min-w-[72px] cursor-pointer">
+                                    <input className="peer sr-only" name="stylist" type="radio"/>
+                                    <div className="relative size-16 overflow-hidden rounded-full border-2 border-transparent peer-checked:border-primary transition-all p-0.5">
+                                        <img className="h-full w-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5qzFA64qU7VWYbxTHcaWjss_2mBLZzB3wNIKDziKj444S_S8xu2zcywMFIW3r-f3kukazBfytRvQWy6CjizRO0YVDq93ccZTY6jnwYJULlKJQbcrboklvKZm6ZE1y6TtDQWVJ8n9XBWW7Vhelyr_2xLc0C1OTwKHhqc2HDT44CJZ51min1Uoiq3KdiEQ3BbJMwyf0T-h6FpdNjuBowGVnQPCV-CAqG42vcbgqvazTjNCw2sK8rHdN0rAmkKobSoLh6iHxelevdhQC"/>
+                                    </div>
+                                    <span className="text-xs font-medium text-center peer-checked:text-primary">Minh Tú</span>
+                                </label>
+                            </div>
+                        </section>
+                        <section className="mb-4">
+                            <h3 className="px-4 pb-3 text-lg font-bold tracking-tight">Dịch vụ</h3>
+                            <div className="flex flex-col gap-3 px-4">
+                                <label className="relative flex items-center justify-between rounded-xl bg-surface-light dark:bg-surface-dark p-4 shadow-sm border border-gray-100 dark:border-gray-800 cursor-pointer group hover:border-primary/50 transition-colors">
+                                    <input defaultChecked className="peer sr-only" type="checkbox"/>
+                                    <div className="flex flex-col">
+                                        <span className="font-semibold text-base group-hover:text-primary transition-colors">Cắt tóc nam Combo</span>
+                                        <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">Gội + Massage + Cắt + Vuốt sáp</span>
+                                        <span className="text-sm font-medium text-primary mt-2">100.000đ</span>
+                                    </div>
+                                    <div className="size-6 rounded-full border-2 border-gray-300 dark:border-gray-600 peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center transition-all">
+                                        <span className="material-symbols-outlined text-white text-sm opacity-0 peer-checked:opacity-100">check</span>
+                                    </div>
+                                </label>
+                                <label className="relative flex items-center justify-between rounded-xl bg-surface-light dark:bg-surface-dark p-4 shadow-sm border border-gray-100 dark:border-gray-800 cursor-pointer group hover:border-primary/50 transition-colors">
+                                    <input className="peer sr-only" type="checkbox"/>
+                                    <div className="flex flex-col">
+                                        <span className="font-semibold text-base group-hover:text-primary transition-colors">Nhuộm thời trang</span>
+                                        <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">Nhuộm màu theo yêu cầu</span>
+                                        <span className="text-sm font-medium text-primary mt-2">350.000đ</span>
+                                    </div>
+                                    <div className="size-6 rounded-full border-2 border-gray-300 dark:border-gray-600 peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center transition-all">
+                                        <span className="material-symbols-outlined text-white text-sm opacity-0 peer-checked:opacity-100">check</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </section>
+                        <section className="mb-6">
+                            <h3 className="px-4 pb-3 text-lg font-bold tracking-tight">Chọn ngày &amp; giờ</h3>
+                            <div className="flex w-full overflow-x-auto px-4 pb-4 gap-3 no-scrollbar">
+                                {[
+                                    {day: 'Th 2', date: '14'}, {day: 'Th 3', date: '15'}, {day: 'Th 4', date: '16'},
+                                    {day: 'Th 5', date: '17'}, {day: 'Th 6', date: '18'}
+                                ].map((item, idx) => (
+                                    <label key={idx} className="cursor-pointer group">
+                                        <input defaultChecked={idx === 0} className="peer sr-only" name="date" type="radio"/>
+                                        <div className="flex h-[72px] w-[60px] flex-col items-center justify-center rounded-xl bg-surface-light dark:bg-surface-dark border border-gray-100 dark:border-gray-800 peer-checked:bg-primary peer-checked:border-primary transition-all shadow-sm">
+                                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 peer-checked:text-white/80">{item.day}</span>
+                                            <span className="text-xl font-bold text-gray-900 dark:text-white peer-checked:text-white mt-1">{item.date}</span>
+                                        </div>
+                                    </label>
+                                ))}
+                            </div>
+                            <div className="px-4">
+                                <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Sáng</h4>
+                                <div className="grid grid-cols-4 gap-3 mb-4">
+                                    <button className="rounded-lg border border-gray-200 dark:border-gray-700 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">09:00</button>
+                                    <button className="rounded-lg border border-gray-200 dark:border-gray-700 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50" disabled>09:30</button>
+                                    <button className="bg-primary text-white rounded-lg border border-primary py-2 text-sm font-bold shadow-md shadow-primary/20">10:00</button>
+                                    <button className="rounded-lg border border-gray-200 dark:border-gray-700 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">10:30</button>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <footer className="absolute bottom-0 w-full bg-surface-light dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-20">
+                        <div className="flex items-center justify-between mb-3">
+                            <span className="text-sm text-gray-500 dark:text-gray-400">Tổng cộng (1 dịch vụ)</span>
+                            <span className="text-xl font-bold text-gray-900 dark:text-white">100.000đ</span>
+                        </div>
+                        <button onClick={() => navigate('/history')} className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-primary/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <span>Xác nhận đặt lịch</span>
+                            <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                        </button>
+                    </footer>
+                </div>
+            );
+        };
+
+        const SalonDetailsScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden pb-24 bg-background-light dark:bg-background-dark">
+                    <div className="sticky top-0 z-50 flex items-center bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md p-4 pb-2 justify-between border-b border-slate-200 dark:border-slate-800">
+                        <div onClick={() => navigate(-1)} className="text-slate-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                            <span className="material-symbols-outlined">arrow_back</span>
+                        </div>
+                        <h2 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center truncate px-2">Hair Station 99</h2>
+                        <div className="flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                            <span className="material-symbols-outlined text-slate-500 dark:text-[#9db2b9]">favorite</span>
+                        </div>
+                    </div>
+                    <div className="w-full relative h-64 md:h-80 bg-slate-200 dark:bg-slate-800">
+                        <div className="w-full h-full bg-center bg-no-repeat bg-cover" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCPVuHBRGoCGraan3Sztt3WE4cq9E_4g7-Su7O8lLUGv0KoG8iZXHAtFYRStyrcq-Zrwdfsa0B-itlNd235ObNXVf7uYL00hmuScNebomZl0ctnG-nc3fELOxrcWT9scS-9EolNshmh-62prAQWAOL5LInfqDcyt5nHzw1I5jiD9xfh8UyIWek_BIpTvN_IQA_QlpPhg-ZKwi_pQHUUii5jGiCQZwU3-qy-S1FJbszR8n2kleb_loPKmRj2quhIO-4ReBxtuwcnhfB1")'}}>
+                            <div className="absolute inset-0 bg-gradient-to-t from-background-light dark:from-background-dark to-transparent opacity-90"></div>
+                        </div>
+                        <div className="absolute bottom-0 left-0 w-full p-4 pt-12">
+                            <div className="flex items-end justify-between">
+                                <div>
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-primary/20 px-2 py-1 text-xs font-medium text-primary ring-1 ring-inset ring-primary/30 mb-2">
+                                        Đang mở cửa • Đóng lúc 21:00
+                                    </span>
+                                    <h1 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight mb-1 text-slate-900 dark:text-white">Hair Station 99</h1>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                        <span className="material-symbols-outlined text-[16px]">location_on</span>
+                                        123 Nguyễn Trãi, Quận 1, TP.HCM
+                                    </p>
+                                </div>
+                                <div className="flex flex-col items-end gap-1 bg-white/10 dark:bg-black/20 p-2 rounded-lg backdrop-blur-sm border border-white/10">
+                                    <div className="flex items-center gap-1 text-slate-900 dark:text-white">
+                                        <span className="text-yellow-400 material-symbols-outlined material-symbols-filled">star</span>
+                                        <span className="text-lg font-bold">4.8</span>
+                                    </div>
+                                    <span className="text-xs text-slate-500 dark:text-slate-400 underline decoration-dotted">120 đánh giá</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="w-full px-4 py-4">
+                        <div className="gap-3 grid grid-cols-4">
+                             {['call', 'chat_bubble', 'near_me', 'share'].map((icon, idx) => (
+                                <button key={idx} className="flex flex-col items-center gap-2 group">
+                                    <div className="flex items-center justify-center size-12 rounded-full bg-slate-100 dark:bg-[#283539] group-hover:bg-primary/20 transition-colors">
+                                        <span className="material-symbols-outlined text-slate-700 dark:text-white group-hover:text-primary">{icon}</span>
+                                    </div>
+                                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Action</p>
+                                </button>
+                             ))}
+                        </div>
+                    </div>
+                    <div className="h-2 bg-slate-100 dark:bg-[#111618]"></div>
+                    <div className="flex flex-col py-4">
+                        <h3 className="px-4 text-lg font-bold text-slate-900 dark:text-white mb-4">Dịch vụ &amp; Bảng giá</h3>
+                         <div className="flex flex-col gap-1 px-4">
+                            <div className="text-sm font-bold text-primary uppercase tracking-wider mb-2 mt-2">Cắt &amp; Gội</div>
+                            <div className="flex justify-between items-start border-b border-slate-100 dark:border-slate-800/50 py-3 last:border-0 group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 -mx-4 px-4 transition-colors">
+                                <div className="flex flex-col gap-1 pr-4 flex-1">
+                                    <h4 className="font-semibold text-slate-900 dark:text-slate-200">Combo Cắt + Gội Massage</h4>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">Gội sạch sâu, massage cổ vai gáy và cắt tạo kiểu theo khuôn mặt.</p>
+                                    <div className="flex items-center gap-1 mt-1 text-xs font-medium text-slate-400">
+                                        <span className="material-symbols-outlined text-[14px]">schedule</span>
+                                        45 phút
+                                    </div>
+                                </div>
+                                <div className="text-right shrink-0">
+                                    <div className="font-bold text-primary text-base">150k - 200k</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-[#101d22]/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-4 pb-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+                        <button onClick={() => navigate('/booking')} className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold text-lg py-3.5 px-6 rounded-2xl shadow-lg shadow-primary/25 transition-all transform active:scale-[0.98]">
+                            <span className="material-symbols-outlined">calendar_month</span>
+                            Đặt lịch ngay
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const AuthScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-full min-h-screen w-full flex-col bg-background-light dark:bg-background-dark items-center justify-center">
+                    <div className="relative flex h-full min-h-screen w-full max-w-[480px] flex-col bg-background-light dark:bg-background-dark group/design-root overflow-x-hidden shadow-2xl">
+                         <div className="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-10">
+                            <div onClick={() => navigate(-1)} className="text-black dark:text-white flex size-12 shrink-0 items-center justify-start cursor-pointer transition-opacity hover:opacity-70">
+                                <span className="material-symbols-outlined" style={{fontSize: '24px'}}>arrow_back_ios_new</span>
+                            </div>
+                            <h2 className="text-black dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">Tài khoản</h2>
+                        </div>
+                        <div className="flex flex-col items-center justify-center pt-6 pb-2 px-4">
+                            <div className="size-16 rounded-full bg-primary/20 flex items-center justify-center mb-4">
+                                <span className="material-symbols-outlined text-primary" style={{fontSize: '32px'}}>content_cut</span>
+                            </div>
+                            <h1 className="text-black dark:text-white tracking-tight text-[28px] font-bold leading-tight px-4 text-center pb-2">
+                                Khám phá kiểu tóc mới
+                            </h1>
+                            <p className="text-text-secondary text-center text-sm px-8">
+                                Kết nối với các chuyên gia tạo mẫu tóc hàng đầu và đặt lịch ngay.
+                            </p>
+                        </div>
+                        <div className="flex px-4 py-6 w-full">
+                            <div className="flex h-12 flex-1 items-center justify-center rounded-lg bg-[#e0e2e4] dark:bg-[#283539] p-1 relative">
+                                <label className="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-md px-2 relative z-10 transition-all duration-200 has-[:checked]:bg-white dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm">
+                                    <span className="text-sm font-semibold leading-normal text-gray-500 dark:text-[#9db2b9] peer-checked:text-black dark:peer-checked:text-white">Đăng nhập</span>
+                                    <input defaultChecked className="peer invisible w-0 absolute" name="auth-toggle" type="radio" value="login"/>
+                                </label>
+                                <label className="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-md px-2 relative z-10 transition-all duration-200 has-[:checked]:bg-white dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm">
+                                    <span className="text-sm font-semibold leading-normal text-gray-500 dark:text-[#9db2b9] peer-checked:text-black dark:peer-checked:text-white">Đăng ký</span>
+                                    <input className="peer invisible w-0 absolute" name="auth-toggle" type="radio" value="register"/>
+                                </label>
+                            </div>
+                        </div>
+                         <div className="flex flex-col gap-4 px-4 w-full">
+                            <label className="flex flex-col w-full">
+                                <p className="text-black dark:text-white text-sm font-medium leading-normal pb-2">Email hoặc Số điện thoại</p>
+                                <div className="relative">
+                                    <input className="flex w-full min-w-0 resize-none overflow-hidden rounded-xl text-black dark:text-white border border-gray-300 dark:border-surface-border bg-white dark:bg-surface-dark focus:border-primary focus:ring-1 focus:ring-primary h-12 placeholder:text-text-secondary pl-[44px] pr-4 text-base font-normal leading-normal transition-colors" placeholder="example@email.com" type="text"/>
+                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary flex items-center pointer-events-none">
+                                        <span className="material-symbols-outlined" style={{fontSize: '20px'}}>mail</span>
+                                    </div>
+                                </div>
+                            </label>
+                             <label className="flex flex-col w-full">
+                                <div className="flex justify-between items-center pb-2">
+                                    <p className="text-black dark:text-white text-sm font-medium leading-normal">Mật khẩu</p>
+                                    <a className="text-xs font-medium text-primary hover:text-primary/80 transition-colors" href="#">Quên mật khẩu?</a>
+                                </div>
+                                <div className="relative">
+                                    <input className="flex w-full min-w-0 resize-none overflow-hidden rounded-xl text-black dark:text-white border border-gray-300 dark:border-surface-border bg-white dark:bg-surface-dark focus:border-primary focus:ring-1 focus:ring-primary h-12 placeholder:text-text-secondary pl-[44px] pr-12 text-base font-normal leading-normal transition-colors" placeholder="••••••••" type="password"/>
+                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary flex items-center pointer-events-none">
+                                        <span className="material-symbols-outlined" style={{fontSize: '20px'}}>lock</span>
+                                    </div>
+                                    <button className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary flex items-center transition-colors">
+                                        <span className="material-symbols-outlined" style={{fontSize: '20px'}}>visibility_off</span>
+                                    </button>
+                                </div>
+                            </label>
+                        </div>
+                         <div className="flex flex-col gap-3 px-4 pt-8 w-full">
+                            <button onClick={() => navigate('/')} className="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl h-12 px-5 bg-primary hover:bg-primary/90 text-white text-base font-bold leading-normal tracking-[0.015em] transition-all active:scale-[0.98]">
+                                <span className="truncate">Đăng nhập</span>
+                            </button>
+                         </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const HistoryScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased min-h-screen flex flex-col">
+                    <header className="sticky top-0 z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+                        <div className="flex items-center px-4 h-14 justify-between">
+                            <button onClick={() => navigate(-1)} className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors text-slate-900 dark:text-white">
+                                <span className="material-symbols-outlined">arrow_back_ios_new</span>
+                            </button>
+                            <h2 className="text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Lịch sử Đặt lịch</h2>
+                        </div>
+                        <div className="px-4">
+                            <div className="flex justify-between relative">
+                                <a className="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-2 flex-1 relative group" href="#">
+                                    <p className="text-sm font-bold leading-normal tracking-wide">Đã đặt</p>
+                                </a>
+                                <a className="flex flex-col items-center justify-center border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 pb-3 pt-2 flex-1 transition-colors" href="#">
+                                    <p className="text-sm font-bold leading-normal tracking-wide">Hoàn thành</p>
+                                </a>
+                                <a className="flex flex-col items-center justify-center border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 pb-3 pt-2 flex-1 transition-colors" href="#">
+                                    <p className="text-sm font-bold leading-normal tracking-wide">Đã hủy</p>
+                                </a>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="flex-1 flex flex-col p-4 gap-4 overflow-y-auto">
+                        <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mt-2 mb-1 uppercase tracking-wider">Tháng 11, 2023</h3>
+                        <div className="flex flex-col bg-white dark:bg-[#1A262B] rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800">
+                            <div className="flex gap-4 p-4">
+                                <div className="shrink-0">
+                                    <div className="bg-center bg-no-repeat bg-cover rounded-lg size-20 shadow-inner" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCaopcIvZNSV-cjW5762wfUHH1yiPpFySDohJrKyUoWFPtWczrMZfssT_TXqYmVcq3si9zqm9CmdKZ_nOwF23r0xcfS5B-d4CHFJQPr8198qo-A2qAgOI5osVpaHjKu9ZYisplkzPMwXu6Ze317zBo2eRX4aeKUOkWO0tyTBUlwL2Z5mbqbyh9H8hMw4p4C3EOneYcW4XhRsYSj-6duU_Dbqd1DntAizgPMPtwKBQPwhslCZU-YqI3tJeNgyXWKKVE0EEUGyQoDovyN")'}}></div>
+                                </div>
+                                <div className="flex flex-1 flex-col justify-between">
+                                    <div>
+                                        <div className="flex justify-between items-start">
+                                            <h4 className="text-base font-bold text-slate-900 dark:text-white line-clamp-1">Tony Barber House</h4>
+                                            <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-inset ring-primary/20">Sắp tới</span>
+                                        </div>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-1">Combo Cắt &amp; Uốn Texture</p>
+                                    </div>
+                                    <div className="flex items-center gap-3 mt-3">
+                                        <div className="flex items-center text-xs font-medium text-slate-700 dark:text-slate-300 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                                            <span className="material-symbols-outlined text-[16px] mr-1 text-primary">calendar_today</span>
+                                            02/11
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="border-t border-gray-100 dark:border-gray-800 p-3 flex gap-3">
+                                <button className="flex-1 rounded-lg h-9 px-3 border border-gray-200 dark:border-gray-700 text-slate-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Hủy lịch</button>
+                                <button className="flex-1 rounded-lg h-9 px-3 bg-primary hover:bg-sky-400 text-white text-sm font-semibold shadow-sm transition-colors">Chi tiết</button>
+                            </div>
+                        </div>
+                    </main>
+                    <NavBottom />
+                </div>
+            );
+        };
+
+        const ReviewScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex flex-col h-full min-h-screen w-full max-w-md mx-auto bg-background-light dark:bg-background-dark shadow-xl">
+                    <div className="sticky top-0 z-10 flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between border-b border-gray-200 dark:border-gray-800">
+                        <button onClick={() => navigate(-1)} className="text-slate-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors">
+                            <span className="material-symbols-outlined outline">arrow_back</span>
+                        </button>
+                        <h2 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-10">Đánh giá dịch vụ</h2>
+                    </div>
+                    <div className="flex-1 overflow-y-auto pb-24">
+                        <div className="p-4">
+                            <div className="flex items-stretch justify-between gap-4 rounded-xl bg-white dark:bg-card-dark p-3 shadow-sm border border-gray-100 dark:border-gray-800">
+                                <div className="w-20 h-20 bg-center bg-no-repeat bg-cover rounded-lg shrink-0" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuD4wedKlhNMHttl76Ksn1AnRgYuNzRfqpF0aIMHoCj3sJ8yoEd0qkOjb-lHnU-dZ5sQ6HyuzGW91IkGhnQ-rf-qN1pKEGPvlSHToUOSkdo4Og7Am7JYeQ2Md76T9D3PDG0j6flSY0nSKVhwNK_OL-SittntDF0LEJoAZP-lRr3oqiYLUNJ7WWG7WVDCGqfQsTjkn3s8PxlTAThVBJV-P3ws2hfPpSzEYv16gKath0penfoy_E5f8Epx3AW9459Lg1okfr8VNFuPM-3f")'}}></div>
+                                <div className="flex flex-col justify-center flex-1 min-w-0">
+                                    <p className="text-slate-900 dark:text-white text-base font-bold leading-tight truncate">Salon Tóc Đẹp 365</p>
+                                    <p className="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal mt-1">Cắt tóc layer &amp; Gội đầu</p>
+                                    <p className="text-primary text-xs font-medium mt-2">20/10/2023 • 14:30</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-col items-center justify-center px-4 py-4">
+                            <h1 className="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-[-0.015em] text-center mb-1">Bạn cảm thấy thế nào?</h1>
+                            <p className="text-gray-500 dark:text-gray-400 text-sm text-center mb-6">Hãy chia sẻ trải nghiệm của bạn</p>
+                            <div className="flex items-center gap-3 mb-2">
+                                {[1,2,3,4].map(i => <button key={i} className="text-primary hover:scale-110 transition-transform"><span className="material-symbols-outlined text-[40px] material-symbols-filled">star</span></button>)}
+                                <button className="text-gray-300 dark:text-gray-600 hover:scale-110 transition-transform"><span className="material-symbols-outlined text-[40px] outline">star</span></button>
+                            </div>
+                            <p className="text-primary font-bold text-lg mt-2">Rất hài lòng!</p>
+                        </div>
+                        <div className="px-4 py-2">
+                            <label className="block">
+                                <span className="sr-only">Nhận xét của bạn</span>
+                                <textarea className="form-input flex w-full resize-none rounded-xl text-slate-900 dark:text-white border-0 bg-white dark:bg-input-dark placeholder:text-gray-400 dark:placeholder:text-gray-500 p-4 text-base font-normal leading-relaxed focus:ring-2 focus:ring-primary shadow-sm min-h-[140px]" placeholder="Hãy viết đánh giá chân thực để giúp cộng đồng..."></textarea>
+                            </label>
+                        </div>
+                        <div className="px-6 py-2 flex items-start gap-2">
+                            <span className="material-symbols-outlined text-gray-400 text-[18px] mt-0.5">public</span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight">
+                                Đánh giá của bạn sẽ được hiển thị công khai trên hồ sơ của tiệm.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="fixed bottom-0 left-0 right-0 p-4 bg-background-light dark:bg-background-dark/80 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 max-w-md mx-auto">
+                        <button className="w-full bg-primary hover:bg-primary/90 text-white font-bold text-base py-3.5 px-6 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]">
+                            Gửi đánh giá
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const AISuggestionScreen = () => {
+             const navigate = useNavigate();
+             return (
+                <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden pb-24 bg-background-light dark:bg-background-dark">
+                    <div className="sticky top-0 z-50 flex items-center justify-between bg-surface-light/95 dark:bg-background-dark/95 backdrop-blur-md p-4 pb-2 border-b border-gray-200 dark:border-white/10">
+                        <button onClick={() => navigate(-1)} className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-text-main-light dark:text-white" style={{fontSize: '24px'}}>arrow_back</span>
+                        </button>
+                        <h2 className="text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-10 text-text-main-light dark:text-white">Gợi ý cho bạn</h2>
+                    </div>
+                    <div className="px-4 pt-6">
+                        <div className="flex items-stretch justify-between gap-4 rounded-xl bg-surface-light dark:bg-surface-dark p-4 shadow-sm border border-gray-100 dark:border-transparent">
+                            <div className="flex flex-col justify-center gap-1 flex-[2_2_0px]">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <span className="material-symbols-outlined text-primary material-symbols-filled" style={{fontSize: '20px'}}>face</span>
+                                    <p className="text-text-main-light dark:text-white text-base font-bold leading-tight">Dáng mặt: Trái xoan</p>
+                                </div>
+                                <p className="text-text-sub-light dark:text-text-sub-dark text-sm font-normal leading-normal">
+                                    Phân tích AI: Gương mặt cân đối, đường nét mềm mại, phù hợp với hầu hết các kiểu tóc từ ngắn đến dài.
+                                </p>
+                            </div>
+                             <div className="w-24 bg-center bg-no-repeat bg-cover rounded-lg shrink-0 border border-gray-200 dark:border-white/5" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBZWYIRS8XNvNMNIAU4dVPVy0Rje-hx_6cKjFbgj-c6xksTuanJjad0fGXZNplFmlNMjLrCoOQcqGcDhP-FvxpHklh8ihD_qowT-1TqyvMF5oNHTQDTNoDjnn7yB7JjAtJ3ho_SrDb5TuYpZnwUV2L6rduMcEbyVD7vAATV3IGz1x3AB7GsutrPLjkb_KY7-4TpSQhCcddXFzD5AdFPiY4batG9fHE8NSiABI5zAwqS1_m8CJlnvwhMaIgQYBAKiEol8c3fcA1iNHm-")'}}></div>
+                        </div>
+                    </div>
+                    <h2 className="tracking-tight text-[22px] font-bold leading-tight px-4 text-left pb-3 pt-8 text-text-main-light dark:text-white">
+                        Gợi ý hàng đầu
+                    </h2>
+                    <div className="flex flex-col gap-5 px-4">
+                        <div className="group relative flex flex-col overflow-hidden rounded-xl bg-surface-light dark:bg-surface-dark shadow-sm border border-gray-100 dark:border-white/5 transition-transform hover:scale-[1.01] active:scale-[0.99]">
+                            <div className="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-full bg-primary/90 px-2 py-1 backdrop-blur-sm">
+                                <span className="material-symbols-outlined text-background-dark" style={{fontSize: '14px'}}>auto_awesome</span>
+                                <span className="text-xs font-bold text-background-dark">98% Phù hợp</span>
+                            </div>
+                            <div className="w-full bg-center bg-no-repeat aspect-[4/3] bg-cover" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDBumlBQerJiIeQU-boNdwAdmp4KbmxSZoWAY9T9aYqyxmIjhnD9jpSA4W9QccGPqla_WheDlh9ViLmAyn3k4De65ru3lXqRSVoHzb3xu0qIY08xIJ54xu3XvZkebVNkBkKVQk6LeGrb5hnMe1lC74toAeoNTMLReopnDs9zf1q52pSYhq_3tUY5wuPVKuyWm82B7bXw-derfO4UBzPHvWNlpzLfDFv2r_Ly1CqP8QewTltdSyzWCNU1ptWnHN---JIYyho0EuykKns")'}}>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
+                            </div>
+                            <div className="flex w-full grow flex-col gap-2 p-4">
+                                <div className="flex items-center justify-between">
+                                    <p className="text-text-main-light dark:text-white text-xl font-bold leading-tight">Pixie Cá Tính</p>
+                                    <button className="flex size-8 items-center justify-center rounded-full bg-gray-100 dark:bg-white/10 text-primary">
+                                        <span className="material-symbols-outlined" style={{fontSize: '20px'}}>bookmark</span>
+                                    </button>
+                                </div>
+                                <p className="text-text-sub-light dark:text-text-sub-dark text-sm leading-relaxed">
+                                    Giúp gương mặt trông thon gọn và tôn lên đường nét xương quai hàm thanh thoát.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <NavBottom />
+                </div>
+             )
+        }
+
+        const SearchResultsScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark font-display min-h-screen flex flex-col antialiased selection:bg-primary/30">
+                    <header className="sticky top-0 z-50 bg-background-light dark:bg-background-dark border-b border-gray-200 dark:border-gray-800 shadow-sm">
+                        <div className="flex items-center justify-between px-4 py-3">
+                            <button onClick={() => navigate(-1)} className="flex items-center justify-center size-10 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-gray-900 dark:text-white transition-colors">
+                                <span className="material-symbols-outlined">arrow_back_ios_new</span>
+                            </button>
+                            <h1 className="text-lg font-bold text-gray-900 dark:text-white flex-1 text-center">Kết quả tìm kiếm</h1>
+                            <button className="flex items-center justify-center size-10 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-gray-900 dark:text-white transition-colors">
+                                <span className="material-symbols-outlined">map</span>
+                            </button>
+                        </div>
+                        <div className="px-4 pb-3">
+                            <div className="relative flex w-full items-center h-12 rounded-lg bg-gray-100 dark:bg-[#283539] focus-within:ring-2 focus-within:ring-primary/50 transition-all overflow-hidden group">
+                                <div className="pl-4 flex items-center justify-center text-gray-400 dark:text-[#9db2b9]">
+                                    <span className="material-symbols-outlined">search</span>
+                                </div>
+                                <input className="flex-1 w-full h-full bg-transparent border-none text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-[#9db2b9] focus:ring-0 px-3 text-base" type="text" defaultValue="Tiệm cắt tóc tại Quận 1"/>
+                                <button className="pr-4 flex items-center justify-center text-gray-400 dark:text-[#9db2b9] hover:text-gray-600 dark:hover:text-white transition-colors">
+                                    <span className="material-symbols-outlined text-[20px]">cancel</span>
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="flex-1 px-4 py-4 space-y-4 pb-24 overflow-y-auto">
+                        <p className="text-sm text-gray-500 dark:text-[#9db2b9] font-medium">Tìm thấy 12 địa điểm</p>
+                         <article onClick={() => navigate('/salon-details')} className="group flex flex-col sm:flex-row items-stretch gap-4 rounded-xl bg-white dark:bg-[#1c2427] p-3 shadow-sm hover:shadow-md transition-shadow border border-gray-100 dark:border-transparent cursor-pointer">
+                            <div className="w-full sm:w-32 h-40 sm:h-auto shrink-0 rounded-lg bg-gray-200 dark:bg-gray-800 overflow-hidden relative">
+                                <div className="w-full h-full bg-center bg-cover transition-transform duration-500 group-hover:scale-105" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuC1m-sC8WvUutRI2CdiXp-LL8q26et0CkKka7yhjVevjkzIpiyHIup3i2ULwP-TRetJvEyQl-DvG83EXEiwr237IO-P3e1DxFEFDcfnJqVSHEsTHtmcSqbBRGfhaMHSBOnMajssu2t3FwWUwadPhhKc_dlt_sGZWOcA04wCvqk5TT1SfIujx7ONiB5-ES2_7NOgcAXfXx3nQ48zo57h93HNC8pxRSplSR7tTr-MTFjx5dZPRnlR3Kw20BVRCSYzetatBHMbS1sNFGo0")'}}></div>
+                                <div className="absolute top-2 left-2 bg-white/90 dark:bg-black/70 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold text-gray-900 dark:text-white uppercase tracking-wide">Tài trợ</div>
+                            </div>
+                            <div className="flex flex-1 flex-col justify-between py-1">
+                                <div className="space-y-1">
+                                    <div className="flex justify-between items-start">
+                                        <h3 className="text-gray-900 dark:text-white text-lg font-bold leading-tight line-clamp-1">30Shine - Lê Văn Sỹ</h3>
+                                        <button className="text-gray-400 hover:text-red-500 transition-colors">
+                                            <span className="material-symbols-outlined text-[22px]">favorite</span>
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center gap-1 text-yellow-400">
+                                        <span className="material-symbols-outlined text-[18px] material-symbols-filled">star</span>
+                                        <span className="text-gray-900 dark:text-white text-sm font-bold">4.8</span>
+                                        <span className="text-gray-500 dark:text-[#9db2b9] text-sm font-normal ml-1">(120 đánh giá)</span>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between mt-4">
+                                    <div className="text-gray-900 dark:text-white font-bold text-sm">từ 100k</div>
+                                    <button className="flex items-center justify-center h-9 px-5 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold shadow-lg shadow-primary/25 transition-all active:scale-95">Đặt lịch</button>
+                                </div>
+                            </div>
+                        </article>
+                    </main>
+                    <NavBottom />
+                </div>
+            );
+        }
+
+        const CameraScreen = () => {
+             const navigate = useNavigate();
+             return (
+                <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display h-screen w-full overflow-hidden flex flex-col relative">
+                    <div className="absolute inset-0 z-0 bg-[#1a1a1a]">
+                        <img alt="Blurred background" className="w-full h-full object-cover opacity-40 blur-sm scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQCr3k1KmlFykTHT_grLEOdul5_yQmP4JDIXv-Ye8uBtksHICuqXQevnXBnBzaTJQSrSjUqr62cPo_kFfTJT9YHzLWLbvkdh3j4KUgyUPi_8n7jCcZusSK_6u0_fnu5DYvHTB8nPblI6KrZWVSKyU2FkcLp2WYye7U8UDkgoMAY05bNVArWEE0EzI0DZIhdINsHqN9zRXMrrWebNmNPEVzkTyJF5KO1g-EUOy_DdMkMA8j1TCWRGlY1VJzeliptYdCd7KhH6Zv97A9"/>
+                        <div className="absolute inset-0 bg-black/20"></div>
+                    </div>
+                    <div className="relative z-20 flex items-center justify-between px-4 pt-4 pb-2 bg-gradient-to-b from-black/80 to-transparent">
+                        <button onClick={() => navigate(-1)} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md transition-colors text-white">
+                            <span className="material-symbols-outlined">arrow_back</span>
+                        </button>
+                        <div className="flex flex-col items-center">
+                            <h2 className="text-white text-base font-bold tracking-wide">Phân tích khuôn mặt</h2>
+                             <div className="flex gap-1 mt-1">
+                                <div className="w-8 h-1 bg-primary rounded-full"></div>
+                                <div className="w-2 h-1 bg-white/30 rounded-full"></div>
+                                <div className="w-2 h-1 bg-white/30 rounded-full"></div>
+                            </div>
+                        </div>
+                        <button className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md transition-colors text-white">
+                            <span className="material-symbols-outlined">help</span>
+                        </button>
+                    </div>
+                    <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4">
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-black/60 backdrop-blur-md border border-white/10 rounded-full px-4 py-2 flex items-center gap-2 animate-bounce shadow-lg">
+                            <span className="material-symbols-outlined text-green-400 text-[18px]">check_circle</span>
+                            <span className="text-white text-xs font-medium">Ánh sáng tốt</span>
+                        </div>
+                        <div className="relative w-[280px] h-[380px] rounded-[50%] border-2 border-dashed border-white/60 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] overflow-hidden">
+                            <div className="absolute w-full h-0.5 bg-primary/80 shadow-[0_0_15px_rgba(43,189,238,1)] animate-scan"></div>
+                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4">
+                                <div className="absolute top-1/2 left-0 w-full h-[1px] bg-white/30"></div>
+                                <div className="absolute left-1/2 top-0 h-full w-[1px] bg-white/30"></div>
+                            </div>
+                        </div>
+                        <div className="mt-8 text-center space-y-2 max-w-xs mx-auto z-20">
+                            <h3 className="text-white text-xl font-bold tracking-tight drop-shadow-md">Giữ khuôn mặt trong khung</h3>
+                            <p className="text-white/80 text-sm font-normal leading-relaxed drop-shadow-md">
+                                Đảm bảo đủ ánh sáng và không đeo kính để AI nhận diện chính xác nhất.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="relative z-20 w-full bg-gradient-to-t from-black via-black/90 to-transparent pt-12 pb-10 px-6">
+                        <div className="flex items-center justify-between max-w-md mx-auto">
+                            <div className="flex flex-col items-center gap-2">
+                                <button className="group flex shrink-0 items-center justify-center rounded-xl size-14 bg-white/10 border border-white/10 hover:bg-white/20 backdrop-blur-md text-white transition-all">
+                                    <span className="material-symbols-outlined group-hover:scale-110 transition-transform">photo_library</span>
+                                </button>
+                                <span className="text-xs text-white/60 font-medium">Thư viện</span>
+                            </div>
+                            <button onClick={() => navigate('/ai-suggestion')} className="relative group flex shrink-0 items-center justify-center rounded-full size-20 border-4 border-white transition-all hover:scale-105 active:scale-95">
+                                <div className="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                                <div className="size-16 rounded-full bg-primary shadow-[0_0_20px_rgba(43,189,238,0.4)] flex items-center justify-center">
+                                    <span className="material-symbols-outlined text-white text-3xl material-symbols-filled">camera_alt</span>
+                                </div>
+                            </button>
+                            <div className="flex flex-col items-center gap-2">
+                                <button className="group flex shrink-0 items-center justify-center rounded-xl size-14 bg-white/10 border border-white/10 hover:bg-white/20 backdrop-blur-md text-white transition-all">
+                                    <span className="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">cameraswitch</span>
+                                </button>
+                                <span className="text-xs text-white/60 font-medium">Đổi camera</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+             )
+        }
+
+        const NavBottom = () => {
+             const navigate = useNavigate();
+             const location = useLocation();
+             const isActive = (path) => location.pathname === path;
+
+             return (
+                <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-[#1c2427] border-t border-gray-200 dark:border-gray-800 pb-safe pt-2 px-2 z-40">
+                    <div className="flex items-center justify-around h-14">
+                        <button onClick={() => navigate('/')} className={`flex flex-col items-center justify-center gap-1 w-16 transition-colors ${isActive('/') ? 'text-primary' : 'text-gray-500 dark:text-[#9db2b9] hover:text-gray-900 dark:hover:text-white'}`}>
+                            <span className={`material-symbols-outlined text-[24px] ${isActive('/') ? 'material-symbols-filled' : ''}`}>home</span>
+                            <span className="text-[10px] font-medium">Trang chủ</span>
+                        </button>
+                        <button onClick={() => navigate('/search')} className={`flex flex-col items-center justify-center gap-1 w-16 transition-colors ${isActive('/search') ? 'text-primary' : 'text-gray-500 dark:text-[#9db2b9] hover:text-gray-900 dark:hover:text-white'}`}>
+                            <span className={`material-symbols-outlined text-[24px] ${isActive('/search') ? 'material-symbols-filled' : ''}`}>search</span>
+                            <span className="text-[10px] font-medium">Tìm kiếm</span>
+                        </button>
+                         {/* AI Scan Button - Center */}
+                        <button onClick={() => navigate('/camera')} className="flex flex-col items-center gap-1 -mt-8">
+                            <div className="flex items-center justify-center size-14 rounded-full bg-primary shadow-[0_0_15px_rgba(43,189,238,0.4)] text-background-dark">
+                                <span className="material-symbols-outlined" style={{fontSize: '28px'}}>center_focus_strong</span>
+                            </div>
+                            <span className="text-[10px] font-bold text-primary">AI Scan</span>
+                        </button>
+
+                        <button onClick={() => navigate('/history')} className={`flex flex-col items-center justify-center gap-1 w-16 transition-colors ${isActive('/history') ? 'text-primary' : 'text-gray-500 dark:text-[#9db2b9] hover:text-gray-900 dark:hover:text-white'}`}>
+                            <span className={`material-symbols-outlined text-[24px] ${isActive('/history') ? 'material-symbols-filled' : ''}`}>calendar_month</span>
+                            <span className="text-[10px] font-medium">Lịch đặt</span>
+                        </button>
+                        <button onClick={() => navigate('/auth')} className={`flex flex-col items-center justify-center gap-1 w-16 transition-colors ${isActive('/auth') ? 'text-primary' : 'text-gray-500 dark:text-[#9db2b9] hover:text-gray-900 dark:hover:text-white'}`}>
+                            <div className="size-6 rounded-full bg-gray-300 overflow-hidden">
+                                <img alt="User Profile" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVOBlGV2QA4Qsiq1RIMXvd2uQDGLfd-FdQ_j-zsY9mjUo41TR4_6HmdWfe4kHdknH_DuL_ogXHpW6PkPpBM12xxrdPVAVOy-Vg6ZdaMMAtqxguE-Pvt96zJdJxrXBn7VlY7qZbhZmTnUJCBz36xXcmgM76sVMtHrhLfGarJ_aC3Vh4UL8H1wpFV-KFIuMVhjU1b3tle9uITb2h9UweeZ7d46X2TUjnalPQD33NC7Lc93VeqnUyiEmCohjaC83cqojquxZUOdNmxuyh"/>
+                            </div>
+                            <span className="text-[10px] font-medium">Tài khoản</span>
+                        </button>
+                    </div>
+                     <div className="h-[20px]"></div>
+                </nav>
+             )
+        }
+
+        // --- App Component ---
+        const App = () => {
+            return (
+                <MemoryRouter initialEntries={['/search']}>
+                    <Routes>
+                        <Route path="/" element={<SearchResultsScreen />} />
+                        <Route path="/search" element={<SearchResultsScreen />} />
+                        <Route path="/salon-details" element={<SalonDetailsScreen />} />
+                        <Route path="/booking" element={<BookingScreen />} />
+                        <Route path="/auth" element={<AuthScreen />} />
+                        <Route path="/history" element={<HistoryScreen />} />
+                        <Route path="/review" element={<ReviewScreen />} />
+                        <Route path="/camera" element={<CameraScreen />} />
+                        <Route path="/ai-suggestion" element={<AISuggestionScreen />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
